@@ -1,4 +1,4 @@
-name: Compilar APK
+name: Compilar APK y servidor
 
 on:
   push:
@@ -7,7 +7,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  apk:
+    name: App Android (APK)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,3 +24,45 @@ jobs:
         with:
           name: GestionContactos-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+  servidor:
+    name: Servidor Ktor
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: servidor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          build-root-directory: servidor
+      - run: chmod +x ./gradlew
+      - run: ./gradlew test buildFatJar
+      - name: Prueba de humo (arranca el servidor y consume la API)
+        run: |
+          set -e
+          JAR=$(ls build/libs/*-all.jar | head -n 1)
+          java -jar "$JAR" > servidor.log 2>&1 &
+          for i in $(seq 1 40); do curl -sf http://localhost:8080/ > /dev/null && break || sleep 1; done
+          curl -sf http://localhost:8080/ ; echo
+          J='Content-Type: application/json'
+          curl -sf -X POST http://localhost:8080/contactos -H "$J" -d '{"telefono":"987654321","nombre":"Ana","apellido":"Perez","correo":"ana@unmsm.edu.pe"}' ; echo
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/contactos -H "$J" -d '{"telefono":"987654321","nombre":"Otra","apellido":"Persona","correo":"otra@x.com"}')
+          echo "duplicado -> $CODE"; test "$CODE" = "409"
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/contactos -H "$J" -d '{"telefono":"123","nombre":"","apellido":"X","correo":"mal"}')
+          echo "invalido -> $CODE"; test "$CODE" = "400"
+          curl -sf "http://localhost:8080/contactos?q=ana" | grep -q "Ana"
+          curl -sf -X PUT http://localhost:8080/contactos/1 -H "$J" -d '{"telefono":"987654321","nombre":"Ana Maria","apellido":"Perez","correo":"ana@unmsm.edu.pe"}' ; echo
+          curl -sf -X POST http://localhost:8080/contactos/eliminar -H "$J" -d '{"ids":[1]}' ; echo
+          curl -sf http://localhost:8080/contactos ; echo
+      - name: Log del servidor (si fallo)
+        if: failure()
+        run: cat servidor.log || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: servidor-contactos-jar
+          path: servidor/build/libs/*-all.jar
