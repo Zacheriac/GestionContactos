@@ -1,7 +1,5 @@
 # Gestión de Contactos (Android, Kotlin)
 
-Laboratorio de Desarrollo de Sistemas Móviles — UNMSM, EP Ingeniería de Sistemas.
-
 Sistema móvil para registrar, consultar, actualizar y eliminar contactos.
 Tecnologías: Kotlin, Jetpack Compose, Material 3, Room (SQLite), ViewModel + Flow.
 
