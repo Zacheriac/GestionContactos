@@ -1,12 +1,7 @@
 package com.example.gestioncontactos.data
 
-import androidx.room.Entity
-import androidx.room.Index
-import androidx.room.PrimaryKey
-
-@Entity(tableName = "contactos", indices = [Index(value = ["telefono"], unique = true)])
+/** Entidad Contacto. Ahora se persiste en el servidor (REST API), ya no en Room. */
 data class Contacto(
-    @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     val telefono: String,
     val nombre: String,

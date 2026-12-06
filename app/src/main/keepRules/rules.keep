@@ -10,3 +10,6 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+# Gson usa reflexion sobre los modelos de la API REST
+-keep class com.example.gestioncontactos.data.** { *; }
+-keep class com.example.gestioncontactos.api.** { *; }

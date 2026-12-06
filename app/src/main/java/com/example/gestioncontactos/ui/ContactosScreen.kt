@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -15,6 +16,7 @@ import com.example.gestioncontactos.R
 import com.example.gestioncontactos.ui.screens.ActualizarScreen
 import com.example.gestioncontactos.ui.screens.BienvenidaScreen
 import com.example.gestioncontactos.ui.screens.CrearScreen
+import com.example.gestioncontactos.ui.screens.DialogoServidor
 import com.example.gestioncontactos.ui.screens.ListarScreen
 
 @Composable
@@ -33,6 +35,8 @@ fun ContactosScreen(vm: ContactosViewModel = viewModel()) {
 private fun PantallaPrincipal(vm: ContactosViewModel) {
     val snackbarHostState = remember { SnackbarHostState() }
     var pestana by rememberSaveable { mutableIntStateOf(0) }
+    var mostrarConfig by rememberSaveable { mutableStateOf(false) }
+    val urlServidor by vm.urlServidor.collectAsState()
 
     LaunchedEffect(Unit) {
         vm.mensaje.collect { snackbarHostState.showSnackbar(it) }
@@ -46,8 +50,26 @@ private fun PantallaPrincipal(vm: ContactosViewModel) {
         indicatorColor = Color(0xFFE0E0E0)
     )
 
+    if (mostrarConfig) {
+        DialogoServidor(
+            urlActual = urlServidor,
+            onProbar = vm::probarConexion,
+            onGuardar = vm::cambiarUrl,
+            onCerrar = { mostrarConfig = false }
+        )
+    }
+
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Gestión de contactos") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Gestión de contactos") },
+                actions = {
+                    IconButton(onClick = { mostrarConfig = true }) {
+                        Icon(Icons.Default.Settings, contentDescription = "Servidor")
+                    }
+                }
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             NavigationBar {

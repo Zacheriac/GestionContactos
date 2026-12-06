@@ -21,10 +21,14 @@ fun ListarScreen(vm: ContactosViewModel, modifier: Modifier = Modifier) {
     val busqueda by vm.busqueda.collectAsState()
     var seleccionados by remember { mutableStateOf(setOf<Int>()) }
     var confirmar by remember { mutableStateOf(false) }
+    val cargando by vm.cargando.collectAsState()
     val marcados = contactos.filter { it.id in seleccionados }
+
+    LaunchedEffect(Unit) { vm.recargar() }
 
     Column(modifier.padding(horizontal = 16.dp)) {
         CampoBusqueda(valor = busqueda, onCambio = vm::buscar)
+        if (cargando) LinearProgressIndicator(Modifier.fillMaxWidth())
         Spacer(Modifier.height(8.dp))
         Row(
             Modifier.fillMaxWidth(),

@@ -15,7 +15,10 @@ import com.example.gestioncontactos.ui.ContactosViewModel
 fun ActualizarScreen(vm: ContactosViewModel, modifier: Modifier = Modifier) {
     val contactos by vm.contactos.collectAsState()
     val busqueda by vm.busqueda.collectAsState()
+    val cargando by vm.cargando.collectAsState()
     var elegido by remember { mutableStateOf<Contacto?>(null) }
+
+    LaunchedEffect(Unit) { vm.recargar() }
 
     val contacto = elegido
     if (contacto != null) {
@@ -28,6 +31,7 @@ fun ActualizarScreen(vm: ContactosViewModel, modifier: Modifier = Modifier) {
     } else {
         Column(modifier.padding(horizontal = 16.dp)) {
             CampoBusqueda(valor = busqueda, onCambio = vm::buscar)
+            if (cargando) LinearProgressIndicator(Modifier.fillMaxWidth())
             Spacer(Modifier.height(8.dp))
             Text("Toca un contacto para editarlo", style = MaterialTheme.typography.bodyMedium)
             EncabezadoGrilla()
