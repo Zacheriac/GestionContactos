@@ -23,15 +23,15 @@ La app no guarda contactos en el celular: cada pantalla los pide al servidor.
 
 | Bienvenida | Listar y buscar | Crear |
 |---|---|---|
-| ![Bienvenida](capturas/01-bienvenida.png) | ![Listar](capturas/02-listar.png) | ![Crear](capturas/03-crear.png) |
+| ![Bienvenida](capturas/01-bienvenida.jpg) | ![Listar](capturas/02-listar.jpg) | ![Crear](capturas/03-crear.jpg) |
 
 | Validación | Actualizar | Eliminar |
 |---|---|---|
-| ![Validación](capturas/04-validacion.png) | ![Actualizar](capturas/05-actualizar.png) | ![Eliminar](capturas/06-eliminar.png) |
+| ![Validación](capturas/04-validacion.jpg) | ![Actualizar](capturas/05-actualizar.jgp) | ![Eliminar](capturas/06-eliminar.jpg) |
 
 | Configurar servidor |
 |---|
-| ![Servidor](capturas/07-servidor.png) |
+| ![Servidor](capturas/07-servidor.jgp) |
 
 ## Cumplimiento de la hoja de requerimientos
 
