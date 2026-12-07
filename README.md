@@ -22,7 +22,7 @@ La app no guarda contactos en el celular: cada pantalla los pide al servidor.
 ## Capturas
 | App | Bienvenida | Listar y buscar |
 |---|---|---|
-| ![App](capturas/00-100.jpg) | ![Bienvenida](capturas/01-bienvenida.jpg) | ![Listar](capturas/02-listar.jpg) |
+| ![App](capturas/00-app.jpg) | ![Bienvenida](capturas/01-bienvenida.jpg) | ![Listar](capturas/02-listar.jpg) |
 
 | Crear | Validación | Actualizar |
 |---|---|---|
