@@ -27,11 +27,11 @@ La app no guarda contactos en el celular: cada pantalla los pide al servidor.
 
 | Validación | Actualizar | Eliminar |
 |---|---|---|
-| ![Validación](capturas/04-validacion.jpg) | ![Actualizar](capturas/05-actualizar.jgp) | ![Eliminar](capturas/06-eliminar.jpg) |
+| ![Validación](capturas/04-validacion.jpg) | ![Actualizar](capturas/05-actualizar.jpg) | ![Eliminar](capturas/06-eliminar.jpg) |
 
 | Configurar servidor |
 |---|
-| ![Servidor](capturas/07-servidor.jgp) |
+| ![Servidor](capturas/07-servidor.jpg) |
 
 ## Cumplimiento de la hoja de requerimientos
 
