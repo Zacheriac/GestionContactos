@@ -2,12 +2,36 @@
 
 Laboratorio de Desarrollo de Sistemas Móviles — UNMSM, EP Ingeniería de Sistemas.
 
+**Integrantes:** Ana Cristina Rojas Suarez, [agregar demás integrantes si los hay]
+
 Sistema móvil para registrar, consultar, actualizar y eliminar contactos.
 Tecnologías: Kotlin, Jetpack Compose, Material 3, ViewModel + Flow, **cliente Ktor** (REST).
 
 **Versión 2 (REST API):** la persistencia ya no usa Room. La app es cliente del servidor Ktor de la
 carpeta [`servidor/`](servidor/README.md) (SQLite en el servidor). La dirección del servidor se cambia
 desde el engranaje de la barra superior de la app (con botón *Probar*).
+
+## Arquitectura
+
+```
+App Android (Compose + ViewModel + Ktor Client)  --HTTP/JSON-->  Servidor Ktor (Routing → Servicio → Repositorio) → SQLite
+```
+
+La app no guarda contactos en el celular: cada pantalla los pide al servidor.
+
+## Capturas
+
+| Bienvenida | Listar y buscar | Crear |
+|---|---|---|
+| ![Bienvenida](capturas/01-bienvenida.png) | ![Listar](capturas/02-listar.png) | ![Crear](capturas/03-crear.png) |
+
+| Validación | Actualizar | Eliminar |
+|---|---|---|
+| ![Validación](capturas/04-validacion.png) | ![Actualizar](capturas/05-actualizar.png) | ![Eliminar](capturas/06-eliminar.png) |
+
+| Configurar servidor |
+|---|
+| ![Servidor](capturas/07-servidor.png) |
 
 ## Cumplimiento de la hoja de requerimientos
 
@@ -26,6 +50,58 @@ desde el engranaje de la barra superior de la app (con botón *Probar*).
 | RNF5 | Búsqueda vacía = todos; con texto = coincidencia aproximada | `ContactoRepositorio.listar` |
 | RNF6 | Compose + Material 3 + Kotlin (+ Ktor client en la versión REST) | `app/build.gradle.kts` |
 
+## Procedimientos asíncronos
+
+- Las llamadas de red son funciones `suspend` (Ktor Client) lanzadas en `viewModelScope`, por lo que
+  no bloquean el hilo de la interfaz.
+- El estado se expone con `StateFlow` (`contactos`, `cargando`, `busqueda`) y la UI se actualiza al
+  recibir los datos; mientras tanto se muestra el indicador de carga.
+- La búsqueda usa `debounce(300)` y `collectLatest`: espera 300 ms tras escribir y cancela la consulta
+  anterior si el usuario sigue escribiendo.
+- Se definieron *timeouts* (conexión 8 s, petición 10 s) y los errores de red se informan con un
+  mensaje sin cerrar la app. `CancellationException` se relanza para respetar la cancelación.
+- El servidor Ktor (Netty) también atiende las peticiones con corrutinas.
+
+## Seguridad en la aplicación móvil
+
+| Medida aplicada | Detalle |
+|---|---|
+| Validación en cliente y servidor | Las reglas se repiten en el servidor (nunca confiar solo en el cliente); respuestas 400 y 409. |
+| Consultas parametrizadas | El acceso a SQLite usa Exposed, sin concatenar SQL (previene inyección SQL). |
+| Mínimo privilegio | La app solo declara el permiso `INTERNET`. |
+| Tráfico cifrado en release | HTTP (`usesCleartextTraffic`) solo está habilitado en el build *debug* (emulador/pruebas); el release usa solo HTTPS. |
+| Manejo de errores | Mensajes claros al usuario, sin exponer detalles internos del servidor. |
+| Copias de seguridad | `allowBackup` desactivado para que los datos de la app no salgan en backups. |
+
+**Limitaciones y mejoras futuras:** la API no tiene autenticación (agregar API key o JWT); la base
+SQLite del servidor no está cifrada (usar SQLCipher); el build release no tiene ofuscación R8 activada;
+falta límite de peticiones en el servidor; en producción el servidor debería exponerse solo por HTTPS.
+
+## Cómo probarlo
+
+### Opción A: emulador de Android Studio (recomendada)
+
+1. Abrir la carpeta del proyecto en Android Studio.
+2. En una terminal: `cd servidor && ./gradlew run` (requiere **JDK 21**). Queda escuchando en el puerto 8080.
+3. Ejecutar la app en el emulador. La dirección por defecto es `http://10.0.2.2:8080`
+   (el `localhost` de la PC visto desde el emulador), no hay que cambiar nada.
+4. Crear un contacto de prueba. La base de datos empieza vacía.
+
+### Opción B: celular físico con el APK
+
+1. Instalar el APK de la sección **Releases** del repositorio.
+2. Levantar el servidor en una PC (paso 2 de la opción A). El celular y la PC deben estar en la misma red wifi.
+3. En la app: engranaje → escribir `http://IP-DE-LA-PC:8080` → **Probar** → **Guardar**.
+
+### Opción C: servidor en GitHub Codespaces
+
+1. En GitHub: **Code → Codespaces → Create codespace on main**. En su terminal: `cd servidor && ./gradlew run`
+2. Pestaña **Ports**: puerto 8080 → clic derecho → *Port Visibility* → **Public**. Copiar la dirección
+   (`https://…-8080.app.github.dev`).
+3. En la app: engranaje → pegar la dirección → **Probar** → **Guardar**.
+
+> El Codespace se detiene tras un tiempo sin actividad; al reiniciarlo hay que volver a ejecutar el servidor.
+
 ## Compilar sin Android Studio
 
 Cada `push` a GitHub ejecuta el workflow (pestaña *Actions*): corre las pruebas, genera el APK
@@ -33,12 +109,3 @@ Cada `push` a GitHub ejecuta el workflow (pestaña *Actions*): corre las pruebas
 llamadas reales a la API. Ese APK se instala en cualquier celular Android.
 
 Local (si se tiene JDK y Android SDK): `./gradlew assembleDebug`
-
-## Probar desde el celular (sin Android Studio)
-
-1. Instalar el APK descargado de *Actions*.
-2. En GitHub: **Code → Codespaces → Create codespace on main**. En su terminal:
-   `cd servidor && ./gradlew run`
-3. Pestaña **Ports**: puerto 8080 → clic derecho → *Port Visibility* → **Public**. Copiar la dirección
-   (`https://…-8080.app.github.dev`).
-4. En la app: engranaje → pegar la dirección → **Probar** → **Guardar**.
