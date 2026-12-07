@@ -108,3 +108,14 @@ Cada `push` a GitHub ejecuta el workflow (pestaña *Actions*): corre las pruebas
 llamadas reales a la API. Ese APK se instala en cualquier celular Android.
 
 Local (si se tiene JDK y Android SDK): `./gradlew assembleDebug`
+
+## Proyecciones futuras
+Con el objetivo de llevar la aplicación de un entorno de pruebas local a una solución funcional de uso real —similar al comportamiento nativo de sincronización en Android—, se plantean las siguientes mejoras a futuro:
+
+Despliegue continuo en la nube (24/7): Migrar el servidor Ktor y la base de datos desde la ejecución local hacia un servicio en la nube (como Render, Railway o AWS). Esto elimina la dependencia de tener una PC o Codespace encendido y garantiza disponibilidad permanente desde cualquier red.
+
+Autenticación y respaldo asociado a cuenta (recuperación ante pérdida o robo): Implementar un sistema de registro e inicio de sesión (mediante correo electrónico y tokens JWT o Firebase Auth) para vincular cada agenda de contactos a un usuario específico. De este modo, si el usuario pierde o le roban el dispositivo, solo deberá instalar la aplicación en un nuevo teléfono e iniciar sesión con su correo para recuperar automáticamente todos sus contactos almacenados en el servidor.
+
+Sincronización híbrida (Offline-First): Reincorporar una base de datos local (Room) como caché en el dispositivo que se sincronice en segundo plano con la API REST en la nube, permitiendo consultar o registrar contactos sin conexión a internet y actualizarlos en el servidor apenas se recupere la red.
+
+Seguridad en producción: Habilitar cifrado obligatorio mediante HTTPS, aplicar rate limiting en los endpoints, cifrar la base de datos en el servidor (SQLCipher o PostgreSQL administrado) y activar la ofuscación con R8 en el APK de distribución.
