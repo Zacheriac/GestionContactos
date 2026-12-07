@@ -20,18 +20,17 @@ App Android (Compose + ViewModel + Ktor Client)  --HTTP/JSON-->  Servidor Ktor (
 La app no guarda contactos en el celular: cada pantalla los pide al servidor.
 
 ## Capturas
-
-| Bienvenida | Listar y buscar | Crear |
+| App | Bienvenida | Listar y buscar |
 |---|---|---|
-| ![Bienvenida](capturas/01-bienvenida.jpg) | ![Listar](capturas/02-listar.jpg) | ![Crear](capturas/03-crear.jpg) |
+| ![App](capturas/00-100.jpg) | ![Bienvenida](capturas/01-bienvenida.jpg) | ![Listar](capturas/02-listar.jpg) |
 
-| Validación | Actualizar | Eliminar |
+| Crear | Validación | Actualizar |
 |---|---|---|
-| ![Validación](capturas/04-validacion.jpg) | ![Actualizar](capturas/05-actualizar.jpg) | ![Eliminar](capturas/06-eliminar.jpg) |
+ | ![Crear](capturas/03-crear.jpg) | ![Validación](capturas/04-validacion.jpg) | ![Actualizar](capturas/05-actualizar.jpg) |
 
-| Configurar servidor |
-|---|
-| ![Servidor](capturas/07-servidor.jpg) |
+| Eliminar | Configurar servidor | Primer contacto |
+|---|---|---|
+| ![Eliminar](capturas/06-eliminar.jpg) | ![Servidor](capturas/07-servidor.jpg) |![Primer](capturas/08-pcontacto.jpg) |
 
 ## Cumplimiento de la hoja de requerimientos
 
