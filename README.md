@@ -2,7 +2,7 @@
 
 Laboratorio de Desarrollo de Sistemas Móviles — UNMSM, EP Ingeniería de Sistemas.
 
-**Integrantes:** Ana Cristina Rojas Suarez, [agregar demás integrantes si los hay]
+**Estudiante:** Ana Cristina Rojas Suarez
 
 Sistema móvil para registrar, consultar, actualizar y eliminar contactos.
 Tecnologías: Kotlin, Jetpack Compose, Material 3, ViewModel + Flow, **cliente Ktor** (REST).
